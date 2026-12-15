@@ -6,7 +6,7 @@ import { FlipDown } from "./flipdown.js";
 export const initialiseHourglassMacros = () => {
   Hooks.on("ready", async () => {
     if(game.user.isGM) {
-      game.modules.get('hourglass').api = {
+      game.modules.get('hourglass-next').api = {
         showTimerPreset,
         showTimer,
         closeAllTimers
@@ -20,13 +20,13 @@ export const showTimer = (durationSeconds) => {
   defaultOptions.durationSeconds = durationSeconds;
 
   defaultOptions.id = Math.floor(Math.random() * 9999);
-  game.socket.emit('module.hourglass', { type:'show', options: defaultOptions });
+  game.socket.emit('module.hourglass-next', { type:'show', options: defaultOptions });
   Hooks.call('showHourglass', defaultOptions);
 }
 
 export const showTimerPreset = (presetTitle, duration = null) => {
     try {
-      var presetJson = game.settings.get('hourglass','presets');
+      var presetJson = game.settings.get('hourglass-next','presets');
   
       if(!!presetJson) {
         const presets = JSON.parse(presetJson);
@@ -45,7 +45,7 @@ export const showTimerPreset = (presetTitle, duration = null) => {
         }
   
         if(!!selectedOption) {
-          game.socket.emit('module.hourglass', { type:'show', options: selectedOption });
+          game.socket.emit('module.hourglass-next', { type:'show', options: selectedOption });
           Hooks.call('showHourglass', selectedOption);
         } else {
           console.log('No preset found with the title: ' + presetTitle);
@@ -68,7 +68,7 @@ export const closeAllTimers = () => {
   }));
 
   runningTimers.forEach(x => {
-    game.socket.emit('module.hourglass', { type:'close', options: x });
+    game.socket.emit('module.hourglass-next', { type:'close', options: x });
     Hooks.call('closeHourglass', x);
   });
 }

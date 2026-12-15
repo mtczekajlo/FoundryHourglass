@@ -3,7 +3,7 @@ import { initialiseHourglassMacros } from './macros.js'
 import { Hourglass } from "./hourglass.js";
 import { FlipDown } from "./flipdown.js";
 
-const MODULE_ID = 'hourglass';
+const MODULE_ID = 'hourglass-next';
 const ACTIVE_TIMERS_SETTING = 'activeTimers';
 const PRESETS_SETTING = 'presets';
 
@@ -231,7 +231,7 @@ Hooks.on("setup", async() => {
 });
 
 Hooks.once("ready", async () => {
-  game.socket.on('module.hourglass', ( options ) => {
+  game.socket.on('module.hourglass-next', ( options ) => {
     switch(options.type) {
       case 'show':
         Hooks.call('showHourglass', options.options);

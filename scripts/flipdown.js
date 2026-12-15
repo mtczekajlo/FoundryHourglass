@@ -318,7 +318,7 @@ export class FlipDown extends HandlebarsApplicationMixin(ApplicationV2) {
       timerType: 'flipdown'
     };
 
-    game.socket.emit('module.hourglass', { type:'pause', options: pauseOptions });
+    game.socket.emit('module.hourglass-next', { type:'pause', options: pauseOptions });
 
     Hooks.call('pauseHourglass', pauseOptions);
   }
@@ -349,7 +349,7 @@ export class FlipDown extends HandlebarsApplicationMixin(ApplicationV2) {
       timerType: 'flipdown'
     };
 
-    game.socket.emit('module.hourglass', { type:'restart', options: restartOptions });
+    game.socket.emit('module.hourglass-next', { type:'restart', options: restartOptions });
 
     Hooks.call('restartHourglass', restartOptions);
   }
@@ -360,7 +360,7 @@ export class FlipDown extends HandlebarsApplicationMixin(ApplicationV2) {
       timerType: 'flipdown'
     };
 
-    game.socket.emit('module.hourglass', { type:'close', options: closeOptions });
+    game.socket.emit('module.hourglass-next', { type:'close', options: closeOptions });
 
     Hooks.call('closeHourglass', closeOptions);
   }
@@ -372,7 +372,7 @@ export class FlipDown extends HandlebarsApplicationMixin(ApplicationV2) {
         timerType: 'flipdown'
     };
 
-    game.socket.emit('module.hourglass', { type:'increment', options: incrementOptions });
+    game.socket.emit('module.hourglass-next', { type:'increment', options: incrementOptions });
 
     Hooks.call('incrementHourglass', incrementOptions);
   }
@@ -384,7 +384,7 @@ export class FlipDown extends HandlebarsApplicationMixin(ApplicationV2) {
       timerType: 'flipdown'
     };
 
-    game.socket.emit('module.hourglass', { type:'adjust', options: adjustOptions });
+    game.socket.emit('module.hourglass-next', { type:'adjust', options: adjustOptions });
 
     Hooks.call('adjustHourglass', adjustOptions);
   }

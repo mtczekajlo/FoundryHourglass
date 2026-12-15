@@ -15,7 +15,7 @@ export class HourglassGui extends HandlebarsApplicationMixin(ApplicationV2) {
     let presetJson;
 
     try {
-      presetJson = game.settings.get('hourglass','presets');
+      presetJson = game.settings.get('hourglass-next','presets');
     }
     catch(ex) {
       console.log('No existing hourglass presets found.')
@@ -178,7 +178,7 @@ export class HourglassGui extends HandlebarsApplicationMixin(ApplicationV2) {
 
     HourglassGui.hourGlassDefaultOptions = hourglassOptions;
 
-    game.socket.emit('module.hourglass', { type:'show', options: hourglassOptions });
+    game.socket.emit('module.hourglass-next', { type:'show', options: hourglassOptions });
 
     Hooks.call('showHourglass', hourglassOptions);
   }
@@ -324,7 +324,7 @@ export class HourglassGui extends HandlebarsApplicationMixin(ApplicationV2) {
 
     this.presets.push(hourglassOptions);
 
-    game.settings.set('hourglass','presets', JSON.stringify(this.presets));
+    game.settings.set('hourglass-next','presets', JSON.stringify(this.presets));
 
     this.populatePresetOptions();
 
@@ -340,7 +340,7 @@ export class HourglassGui extends HandlebarsApplicationMixin(ApplicationV2) {
     if(!!selectedPreset) {
       this.presets = this.presets.filter(x => x.id != selectedValue);
 
-      game.settings.set('hourglass','presets', JSON.stringify(this.presets));
+      game.settings.set('hourglass-next','presets', JSON.stringify(this.presets));
 
       this.populatePresetOptions();
       this.refreshPresetButtons();
