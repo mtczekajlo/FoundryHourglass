@@ -72,7 +72,7 @@ export class FlipDown extends HandlebarsApplicationMixin(ApplicationV2) {
         }
       case "small":
         {
-          this._height = 205;
+          this._height = 235;
           this._width = 340;
           this._scale = 0.3;
           this._messageScale = 0.6;
@@ -80,7 +80,7 @@ export class FlipDown extends HandlebarsApplicationMixin(ApplicationV2) {
         }
       case "medium":
         {
-          this._height = 290;
+          this._height = 315;
           this._width = 500;
           this._scale = 0.7;
           this._messageScale = 0.8;
@@ -182,8 +182,8 @@ export class FlipDown extends HandlebarsApplicationMixin(ApplicationV2) {
     this.attachAdjustListener();
 
     const showAdjustRows = game.user.isGM && this._durationType !== "manual" && this._size !== "tiny";
-    this.element.querySelectorAll(".flipdown-adjust-row").forEach(row => {
-      row.classList.toggle("flipdown-adjust-hidden", !showAdjustRows);
+    this.element.querySelectorAll(".flipdown-adjust-bar").forEach(bar => {
+      bar.classList.toggle("flipdown-adjust-hidden", !showAdjustRows);
     });
 
     this._elapsedTime = 0;
@@ -298,6 +298,11 @@ export class FlipDown extends HandlebarsApplicationMixin(ApplicationV2) {
 
     if(this._paused) {
       clearInterval(this._timerInterval);
+    } else if (this._duration - this._elapsedTime <= 0) {
+      // Resuming a timer that is already at (or past) zero must not kick off a
+      // fresh countdown — park it at 00:00:00 instead of wrapping to 59:59.
+      clearInterval(this._timerInterval);
+      this._expired = true;
     } else {
       this.startTimerCountdown();
     }
@@ -449,9 +454,27 @@ export class FlipDown extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   createRotors() {
-    this.flipdownElement.appendChild(this.createRotorGroup("Hours", "hours"));
-    this.flipdownElement.appendChild(this.createRotorGroup("Minutes", "minutes"));
-    this.flipdownElement.appendChild(this.createRotorGroup("Seconds", "seconds"));
+    const rotorContainer = document.createElement("div");
+    rotorContainer.className = "flipdown-rotors";
+    rotorContainer.appendChild(this.createRotorGroup("Hours"));
+    rotorContainer.appendChild(this.createRotorGroup("Minutes"));
+    rotorContainer.appendChild(this.createRotorGroup("Seconds"));
+
+    // Adjust controls live in dedicated bars above/below the graphic so they
+    // can never overlap the frame outline (they sit outside .flipdown-rotors).
+    const topBar = document.createElement("div");
+    topBar.className = "flipdown-adjust-bar flipdown-adjust-bar--top";
+    const bottomBar = document.createElement("div");
+    bottomBar.className = "flipdown-adjust-bar flipdown-adjust-bar--bottom";
+
+    ["hours", "minutes", "seconds"].forEach(unit => {
+      topBar.appendChild(this.createAdjustRow("top", unit));
+      bottomBar.appendChild(this.createAdjustRow("bottom", unit));
+    });
+
+    this.flipdownElement.appendChild(topBar);
+    this.flipdownElement.appendChild(rotorContainer);
+    this.flipdownElement.appendChild(bottomBar);
 
     this.rotorLeafFront = Array.prototype.slice.call(this.flipdownElement.getElementsByClassName("rotor-leaf-front"));
     this.rotorLeafRear = Array.prototype.slice.call(this.flipdownElement.getElementsByClassName("rotor-leaf-rear"));
@@ -459,7 +482,7 @@ export class FlipDown extends HandlebarsApplicationMixin(ApplicationV2) {
     this.rotorBottom = Array.prototype.slice.call(this.flipdownElement.getElementsByClassName("rotor-bottom"));
   }
 
-  createRotorGroup(rotorHeading, adjustUnit) {
+  createRotorGroup(rotorHeading) {
     var rotorGroup = document.createElement("div");
     rotorGroup.className = "rotor-group";
 
@@ -471,10 +494,8 @@ export class FlipDown extends HandlebarsApplicationMixin(ApplicationV2) {
     rotorRow.className = "rotor-row";
     appendChildren(rotorRow, [this.createRotor(), this.createRotor()]);
 
-    rotorGroup.appendChild(this.createAdjustRow("top", adjustUnit));
     rotorGroup.appendChild(dayRotorGroupHeading);
     rotorGroup.appendChild(rotorRow);
-    rotorGroup.appendChild(this.createAdjustRow("bottom", adjustUnit));
     return rotorGroup;
   }
 
@@ -522,6 +543,12 @@ export class FlipDown extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   updateClockValues(remainingTime, initialise, manual = false) {
+
+    // Guard against negative remaining time (e.g. resuming an expired timer):
+    // clamp to 0 so the rotors never wrap to 59:59 through a negative Date.
+    if (remainingTime < 0) {
+      remainingTime = 0;
+    }
 
     if (remainingTime < 3600) {
       const remainingTimeObject = new Date(remainingTime * 1000);

@@ -98,15 +98,22 @@
   overflow: visible;
   width: 100%;
   height: 100%;
-  display: grid;
-  width: 100%;
-  height: 100%;
-  align-content: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   justify-content: center;
-  grid-auto-flow: column;
 
   font-family: sans-serif;
   font-weight: bold;
+}
+
+.flipdown-rotors {
+  flex: 1 1 auto;
+  width: 100%;
+  display: grid;
+  align-content: center;
+  justify-content: center;
+  grid-auto-flow: column;
 
   background-image: var(--styleUrl);
   background-position: center;
@@ -132,6 +139,18 @@
   flex-direction: row;
 }
 
+.flipdown-adjust-bar {
+  flex: 0 0 auto;
+  width: 100%;
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0.35em 0.6em;
+  padding: 0.25em 0;
+}
+
 .flipdown-adjust-row {
   display: flex;
   flex-direction: row;
@@ -139,15 +158,6 @@
   justify-content: center;
   gap: 0.35em;
   font-size: max(0.62rem, calc(var(--scale) * 1.3em));
-  margin: 0.3em 0;
-}
-
-.flipdown-adjust-row--top {
-  margin-bottom: 0.35em;
-}
-
-.flipdown-adjust-row--bottom {
-  margin-top: 0.35em;
 }
 
 .flipdown-adjust-btn {
@@ -158,8 +168,8 @@
   background: rgba(255, 255, 255, 0.08);
   border: 1px solid rgba(255, 255, 255, 0.35);
   border-radius: 3px;
-  padding: 0.3em 0.6em;
-  min-width: 2.3em;
+  padding: 0.25em 0.5em;
+  min-width: 2em;
   line-height: 1.2;
 }
 
