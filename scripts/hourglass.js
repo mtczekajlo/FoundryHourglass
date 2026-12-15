@@ -26,7 +26,7 @@ export class Hourglass extends HandlebarsApplicationMixin(ApplicationV2) {
         this._pauseId = `hourglass-pause-${this._id}`;
         this._restartId = `hourglass-restart-${this._id}`;
         this._hourglassDripId = `hourglass-drip-${this._id}`;
-        
+
         this._title = options.title;
         this._style = options.style;
         this._timeAsText = options.timeAsText;
@@ -71,7 +71,7 @@ export class Hourglass extends HandlebarsApplicationMixin(ApplicationV2) {
                     this._scale = 1;
                     break;
                 }
-            default: 
+            default:
                 {
                     this._height = 600;
                     this._width = 350;
@@ -106,7 +106,7 @@ export class Hourglass extends HandlebarsApplicationMixin(ApplicationV2) {
 
     static PARTS = {
         window: {
-            template: './modules/hourglass/templates/hourglass.html'
+            template: './modules/hourglass-next/templates/hourglass.html'
         }
     };
 
@@ -123,7 +123,7 @@ export class Hourglass extends HandlebarsApplicationMixin(ApplicationV2) {
 
         if (!!this.id) {
             options.id = this.id;
-        } 
+        }
 
         options.window ??= {};
         if (!!this.title) {
@@ -134,7 +134,7 @@ export class Hourglass extends HandlebarsApplicationMixin(ApplicationV2) {
         options.position.width = this._width;
         options.position.height = this._height;
     }
-    
+
     async _prepareContext(options) {
         const context = await super._prepareContext(options);
         return {
@@ -184,7 +184,7 @@ export class Hourglass extends HandlebarsApplicationMixin(ApplicationV2) {
                 if (!!restartBtn) restartBtn.onclick = () => { this.restartClients(); };
             } else {
                 hideFormElements(true, [this._pauseId, this._restartId]);
-            } 
+            }
 
             if(this._syncFoundryPause) {
                 hideFormElements(true, [this._pauseId]);
@@ -209,7 +209,7 @@ export class Hourglass extends HandlebarsApplicationMixin(ApplicationV2) {
                 if (!!decreaseBtn) decreaseBtn.disabled = true;
             } else {
                 hideFormElements(true, [this._durationIncrementDecrease, this._durationIncrementIncrease, this._pauseId, this._restartId]);
-            }            
+            }
 
             if(this._timeAsText) {
                 const remainingTimeElement = this.element.querySelector(`#${this._remainingTimeId}`);
@@ -266,7 +266,7 @@ export class Hourglass extends HandlebarsApplicationMixin(ApplicationV2) {
 
     pauseTimer(paused) {
         this._paused = paused;
-        
+
         let canvasElement = this.element.querySelector(`#${this._canvasId}`);
 
         if(!!canvasElement) {
@@ -274,7 +274,7 @@ export class Hourglass extends HandlebarsApplicationMixin(ApplicationV2) {
 
             const buttonIcon = this._paused ? 'play' : 'pause';
             const buttonText = this._paused ? 'Resume' : 'Pause';
-    
+
             const pauseBtn = this.element.querySelector(`#${this._pauseId}`);
             if (!!pauseBtn) pauseBtn.innerHTML = `<i class="fas fa-${buttonIcon}" style="margin-right: 0.2em;"></i> ${buttonText}`;
 
@@ -284,8 +284,8 @@ export class Hourglass extends HandlebarsApplicationMixin(ApplicationV2) {
                 const remainingTimeElement = this.element.querySelector(`#${this._remainingTimeId}`);
                 if (remainingTimeElement) remainingTimeElement.innerText = this._paused ? "(Paused)" : "";
             }
-        }        
-        
+        }
+
         if(this._paused) {
             clearInterval(this._timerInterval);
         } else {
@@ -317,7 +317,7 @@ export class Hourglass extends HandlebarsApplicationMixin(ApplicationV2) {
         if(game.user.isGM && !this._syncFoundryPause) {
             hideFormElements(false, [this._pauseId]);
         }
-        
+
         clearInterval(this._timerInterval);
 
         this._duration = this._initialDuration;
@@ -342,8 +342,8 @@ export class Hourglass extends HandlebarsApplicationMixin(ApplicationV2) {
         restartCssAnimation(this._hourglassTopId, "top");
         restartCssAnimation(this._hourglassBottomId, "bottom");
         restartCssAnimation(this._hourglassDripId, "drip");
-        
-        this.pauseTimer(this._paused);     
+
+        this.pauseTimer(this._paused);
     }
 
     restartClients() {
@@ -437,13 +437,13 @@ export class Hourglass extends HandlebarsApplicationMixin(ApplicationV2) {
 
         // Check the window is still open
         if(!!remainingTimeElement){
-            remainingTimeElement.innerText = displayTime;     
+            remainingTimeElement.innerText = displayTime;
         } else {
             clearInterval(this._timerInterval);
         }
     }
 
-    formatTimeForDisplay(time) {        
+    formatTimeForDisplay(time) {
         let displayTime;
 
         if(time < 60) {
@@ -454,7 +454,7 @@ export class Hourglass extends HandlebarsApplicationMixin(ApplicationV2) {
                 minute: '2-digit',
                 second: '2-digit'
             });
-        } else {            
+        } else {
             const hours = Math.floor(time / 3600);
             const minutesSeconds = time - (hours * 3600);
             const remainingTimeObject = new Date(minutesSeconds * 1000);
@@ -466,7 +466,7 @@ export class Hourglass extends HandlebarsApplicationMixin(ApplicationV2) {
         }
 
         return displayTime;
-    }    
+    }
 
     // override built in "close" method to allow proliferation of close behaviour to player clients
     close(){

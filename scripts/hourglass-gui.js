@@ -62,7 +62,7 @@ export class HourglassGui extends HandlebarsApplicationMixin(ApplicationV2) {
 
   static PARTS = {
     window: {
-      template: './modules/hourglass/templates/hourglass-gui.html'
+      template: './modules/hourglass-next/templates/hourglass-gui.html'
     }
   };
 
@@ -104,7 +104,7 @@ export class HourglassGui extends HandlebarsApplicationMixin(ApplicationV2) {
     }
 
     this.initialisePresets();
-    
+
     this.initialiseColourPicker();
 
     this.initialiseTypes();
@@ -140,7 +140,7 @@ export class HourglassGui extends HandlebarsApplicationMixin(ApplicationV2) {
         return ui.notifications.warn("Please insert a number of increments greater than 0!");
     }
 
-    const { 
+    const {
       durationType,
       durationSeconds,
       durationMinutes,
@@ -186,7 +186,7 @@ export class HourglassGui extends HandlebarsApplicationMixin(ApplicationV2) {
   initialiseColourPicker() {
     const hourglassColour = this.element.querySelector('#hourglassColour');
     const hourglassColourText = this.element.querySelector('#hourglassColourText');
-    
+
     hourglassColour.addEventListener('input', function() {
       hourglassColourText.value = this.value;
     });
@@ -245,7 +245,7 @@ export class HourglassGui extends HandlebarsApplicationMixin(ApplicationV2) {
     const presetDelete = this.element.querySelector("#hourglassDeletePreset");
 
     this.populatePresetOptions();
-    
+
     presetsSelect.onchange = () => this.onSelectedPresetChanged();
     presetCreate.onclick = () => this.savePreset(uuidv4());
     presetUpdate.onclick = () => this.updatePreset();
@@ -253,7 +253,7 @@ export class HourglassGui extends HandlebarsApplicationMixin(ApplicationV2) {
 
     this.refreshPresetButtons();
   }
-  
+
   onSelectedPresetChanged () {
     const selectedValue = this.element.querySelector("#hourglassPresets").value;
 
@@ -303,7 +303,7 @@ export class HourglassGui extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   savePreset(presetId) {
-    const hourglassOptions = { 
+    const hourglassOptions = {
       id: presetId,
       timerType: this.element.querySelector("#timerType").value,
       title: this.element.querySelector("#hourglassTitle").value,
@@ -361,7 +361,7 @@ export class HourglassGui extends HandlebarsApplicationMixin(ApplicationV2) {
     for (let i = 0; i < sortedPresets.length; i++) {
       let option = document.createElement("option");
       option.text = sortedPresets[i].title;
-      option.value = sortedPresets[i].id;      
+      option.value = sortedPresets[i].id;
       presetsSelect.appendChild(option);
     }
   }

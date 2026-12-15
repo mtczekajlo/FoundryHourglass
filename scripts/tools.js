@@ -20,15 +20,15 @@ export const hideFormElements = (hideElements, formElementIds) => {
 
     if(!!formElement) {
       formElement.style.display = hideElements ? "none" : "grid";
-    }    
+    }
   });
 }
 
 export const playEndSound = (endSound, endSoundPath, global) => {
   if(!!endSound && !!endSound.length) {
-                  
-    const soundPath = endSound === 'custom' ? endSoundPath : `./modules/hourglass/sounds/${endSound}.mp3`;
-    
+
+    const soundPath = endSound === 'custom' ? endSoundPath : `./modules/hourglass-next/sounds/${endSound}.mp3`;
+
     foundry.audio.AudioHelper.play({
       src: soundPath,
       volume: 1.0,

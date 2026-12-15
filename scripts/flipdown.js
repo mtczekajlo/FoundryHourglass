@@ -29,7 +29,7 @@ export class FlipDown extends HandlebarsApplicationMixin(ApplicationV2) {
     this._durationIncrementIncrease = `hourglass-increase-${this._id}`;
     this._pauseId = `hourglass-pause-${this._id}`;
     this._restartId = `hourglass-restart-${this._id}`;
-    
+
     this._title = options.title;
     this._style = options.style;
     this._endMessage = options.endMessage;
@@ -46,13 +46,13 @@ export class FlipDown extends HandlebarsApplicationMixin(ApplicationV2) {
     this._restoredExpired = !!options._restoredExpired;
     this._expired = false;
     this._timerInterval;
-    
+
     this.rotors = [];
     this.rotorLeafFront = [];
     this.rotorLeafRear = [];
     this.rotorTops = [];
     this.rotorBottoms = [];
-    
+
     this.rotorValues = [];
     this.previousRotorValues = [];
 
@@ -93,7 +93,7 @@ export class FlipDown extends HandlebarsApplicationMixin(ApplicationV2) {
           this._messageScale = 1;
           break;
         }
-      default: 
+      default:
         {
           this._height = 345;
           this._width = 640;
@@ -101,7 +101,7 @@ export class FlipDown extends HandlebarsApplicationMixin(ApplicationV2) {
           this._messageScale = 1;
           break;
         }
-    }    
+    }
   }
 
   static DEFAULT_OPTIONS = {
@@ -118,7 +118,7 @@ export class FlipDown extends HandlebarsApplicationMixin(ApplicationV2) {
 
   static PARTS = {
     window: {
-      template: './modules/hourglass/templates/flipdown.html'
+      template: './modules/hourglass-next/templates/flipdown.html'
     }
   };
 
@@ -135,7 +135,7 @@ export class FlipDown extends HandlebarsApplicationMixin(ApplicationV2) {
 
     if (!!this.id) {
       options.id = this.id;
-    } 
+    }
 
     options.window ??= {};
     if (!!this.title) {
@@ -146,7 +146,7 @@ export class FlipDown extends HandlebarsApplicationMixin(ApplicationV2) {
     options.position.width = this._width;
     options.position.height = this._height;
   }
-  
+
   async _prepareContext(options) {
     const context = await super._prepareContext(options);
     return {
@@ -265,7 +265,7 @@ export class FlipDown extends HandlebarsApplicationMixin(ApplicationV2) {
 
       if(remainingTime <= 0) {
         clearInterval(this._timerInterval);
-      }      
+      }
     }, 1000);
   }
 
@@ -277,14 +277,14 @@ export class FlipDown extends HandlebarsApplicationMixin(ApplicationV2) {
     if (!!increaseBtn) increaseBtn.disabled = expired;
 
     const remainingIncrements = this._durationIncrements - this._elapsedTime;
-  
+
     this.updateClockValues(remainingIncrements, false, true);
   }
 
   pauseTimer(paused) {
     this._paused = paused;
 
-    const remainingTimeElement = this.element.querySelector(`#${this._remainingTimeId}`);    
+    const remainingTimeElement = this.element.querySelector(`#${this._remainingTimeId}`);
     if(!!remainingTimeElement) {
       remainingTimeElement.innerText = this._paused ? "(Paused)" : "";
 
@@ -292,7 +292,7 @@ export class FlipDown extends HandlebarsApplicationMixin(ApplicationV2) {
       const buttonText = this._paused ? 'Resume' : 'Pause';
 
       const pauseBtn = this.element.querySelector(`#${this._pauseId}`);
-      if (!!pauseBtn) pauseBtn.innerHTML = `<i class="fas fa-${buttonIcon}" style="margin-right: 0.2em;"></i> ${buttonText}`;      
+      if (!!pauseBtn) pauseBtn.innerHTML = `<i class="fas fa-${buttonIcon}" style="margin-right: 0.2em;"></i> ${buttonText}`;
     }
 
     if(this._paused) {
@@ -326,7 +326,7 @@ export class FlipDown extends HandlebarsApplicationMixin(ApplicationV2) {
     if(game.user.isGM && !this._syncFoundryPause) {
       hideFormElements(false, [this._pauseId]);
     }
-    
+
     clearInterval(this._timerInterval);
 
     this._duration = this._initialDuration;
@@ -338,8 +338,8 @@ export class FlipDown extends HandlebarsApplicationMixin(ApplicationV2) {
 
     const remainingTimeElement = this.element.querySelector(`#${this._remainingTimeId}`);
     if (remainingTimeElement) remainingTimeElement.innerText = this._paused ? "(Paused)" : "";
-    
-    this.pauseTimer(this._paused);      
+
+    this.pauseTimer(this._paused);
   }
 
   restartClients() {
@@ -498,7 +498,7 @@ export class FlipDown extends HandlebarsApplicationMixin(ApplicationV2) {
 
     return row;
   }
-  
+
   createRotor() {
     var rotor = document.createElement("div");
     var rotorLeaf = document.createElement("div");
@@ -519,7 +519,7 @@ export class FlipDown extends HandlebarsApplicationMixin(ApplicationV2) {
     appendChildren(rotorLeaf, [rotorLeafRear, rotorLeafFront]);
     return rotor;
   }
-  
+
   updateClockValues(remainingTime, initialise, manual = false) {
 
     if (remainingTime < 3600) {
@@ -527,7 +527,7 @@ export class FlipDown extends HandlebarsApplicationMixin(ApplicationV2) {
       const seconds = String(remainingTimeObject.getSeconds()).padStart(2, "0");
       const minutes = String(remainingTimeObject.getMinutes()).padStart(2, "0");
       this.rotorValues = `00${minutes}${seconds}`.split("");
-    } else {            
+    } else {
       const hours = String(Math.floor(remainingTime / 3600)).padStart(2, "0");
       const minutesSeconds = remainingTime - (hours * 3600);
       const remainingTimeObject = new Date(minutesSeconds * 1000);
@@ -545,7 +545,7 @@ export class FlipDown extends HandlebarsApplicationMixin(ApplicationV2) {
 
     if (initialise || manual) {
       rotorTopFlip.call(this);
-      rotorLeafRearFlip.call(this, remainingTime, !manual);      
+      rotorLeafRearFlip.call(this, remainingTime, !manual);
     } else {
       setTimeout(rotorTopFlip.bind(this), 500);
       setTimeout(rotorLeafRearFlip.bind(this, remainingTime, !manual), 500);
@@ -553,7 +553,7 @@ export class FlipDown extends HandlebarsApplicationMixin(ApplicationV2) {
 
     this.previousRotorValues = this.rotorValues;
   }
-  
+
   // override built in "close" method to allow proliferation of close behaviour to player clients
   close(){
     if(game.user.isGM) {
@@ -583,36 +583,36 @@ function rotorLeafRearFlip(remainingTime, animate) {
     if (el.textContent != this.rotorValues[i]) {
       el.textContent = this.rotorValues[i];
       el.parentElement.classList.add("flipped");
-      
+
       if(animate) {
         var flip = setInterval(() => {
           if(remainingTime > 0)
           {
             if(animate) {
               el.parentElement.classList.remove("flipped");
-            }          
+            }
           } else {
             setEndMessage.call(this, remainingTime <= 0);
           }
-            
+
           clearInterval(flip);
         }, 500);
       } else {
         setEndMessage.call(this, remainingTime <= 0);
-      }      
+      }
     }
   });
 }
 
 function setEndMessage(showMessage) {
   const remainingTimeElement = this.element.querySelector(`#${this._remainingTimeId}`);
-  
+
   if(!!this._endMessage && !!remainingTimeElement && showMessage) {
     remainingTimeElement.innerText = this._endMessage;
   } else if (!!remainingTimeElement) {
     remainingTimeElement.innerText = "";
   }
-  
+
   if(showMessage) {
     this._expired = true;
     playEndSound(this._endSound, this._endSoundPath, true);
@@ -621,7 +621,7 @@ function setEndMessage(showMessage) {
     if(this._closeAtEnd) {
       this.closeTimer();
     }
-  }  
+  }
 }
 
 function appendChildren(parent, children) {
