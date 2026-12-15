@@ -125,6 +125,30 @@ The timer can be restarted at any time, including after the duration is expired 
 
 If a player has closed their timer window, the restart will also have the added effect of redisplaying it for them.
 
+### Adjusting the Time
+Flipdown style countdown timers also include a set of buttons for adding or removing time on the fly. These sit in a row above and a row below the timer graphic, with each row aligned under its rotor group.
+
+The available adjustments are:
+
++ **Hours** - add or remove 8, 4 or 1 hour.
++ **Minutes** - add or remove 15, 5 or 1 minute.
++ **Seconds** - add or remove 30, 15 or 5 seconds.
+
+The top row adds time and the bottom row removes time. Adjustments take effect immediately for every player, and are retained if the timer is restored after a browser refresh or when the GM restarts the game.
+
+Adding time to a timer that has already expired will bring it back to life and resume the countdown. Removing time is clamped at zero, so a timer can never count backwards.
+
+The adjust buttons are only displayed to users with GM role. They are also hidden for manual ("on click") timers, which are driven by the increment buttons rather than a countdown, and for the tiny timer size where there is not room for them.
+
+### Choosing Where Timers Appear
+Flipdown timers can be anchored either to the viewport or docked inside Foundry's sidebar columns. Change this under **Configure Game Settings → Modules → Hourglass → HUD Placement**:
+
++ **Fixed** - the legacy behaviour, pinned to the top right of the viewport.
++ **Docked — right sidebar column** - the timer is placed inside the sidebar column that holds the chat log.
++ **Docked — left sidebar column** - the timer is placed in the left sidebar column, above the player list.
+
+Docked timers become part of the sidebar itself, so they scroll and reflow with it and move out of the way when the column is collapsed, rather than floating over the chat. This setting is per-user, and takes effect immediately for any timer that is already open.
+
 ### Synching with Foundry Pause
 You may sometimes wish for your timers to only countdown while the game is "unpaused".
 

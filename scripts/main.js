@@ -1,7 +1,7 @@
 import { addHourglassControl } from './controls.js'
 import { initialiseHourglassMacros } from './macros.js'
 import { Hourglass } from "./hourglass.js";
-import { FlipDown } from "./flipdown.js";
+import { FlipDown, HUD_PLACEMENT_SETTING } from "./flipdown.js";
 
 const MODULE_ID = 'hourglass-next';
 const ACTIVE_TIMERS_SETTING = 'activeTimers';
@@ -227,6 +227,24 @@ Hooks.on("setup", async() => {
     config: false,
     type: String,
     default: '[]'
+  });
+
+  await game.settings.register(MODULE_ID, HUD_PLACEMENT_SETTING, {
+    name: 'HUD Placement',
+    hint: 'Where flipdown timers appear. Docked options sit inside Foundry\'s sidebar columns and move with the column when it collapses.',
+    scope: 'client',
+    config: true,
+    type: String,
+    choices: {
+      fixed: 'Fixed — top-right of the viewport',
+      topRight: 'Docked — right sidebar column',
+      bottomLeft: 'Docked — left sidebar column'
+    },
+    default: 'topRight',
+    onChange: () => {
+      // Reparent live timers in place; a full re-render would rebuild rotors.
+      FlipDown.timers.forEach(entry => entry?.timer?.applyHudPlacement());
+    }
   });
 });
 

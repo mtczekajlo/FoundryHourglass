@@ -8,6 +8,18 @@ const ADJUST_UNITS = {
   seconds: { label: "s", multiplier: 1, steps: [30, 15, 5] }
 };
 
+const MODULE_ID = 'hourglass-next';
+
+export const HUD_PLACEMENT_SETTING = 'hudPlacement';
+
+/* Foundry v13+ lays the sidebar tabs out in flex columns. Docking a panel
+   inside one of these lets it ride along when the column collapses, without
+   any listeners of its own. */
+const HUD_PLACEMENT_COLUMNS = {
+  topRight: '#ui-right-column-1',
+  bottomLeft: '#ui-left-column-1'
+};
+
 export class FlipDown extends HandlebarsApplicationMixin(ApplicationV2) {
 
   _disable_popout_module = true;
@@ -168,7 +180,93 @@ export class FlipDown extends HandlebarsApplicationMixin(ApplicationV2) {
 
     this.flipdownElement = this.element.querySelector(`#${this._canvasId}`);
 
+    this.applyHudPlacement();
+
     this.initialiseTimer();
+  }
+
+  /**
+   * Position the timer according to the HUD placement setting.
+   *
+   * Docked placements reparent the element into one of Foundry's UI columns.
+   * Those columns are flex containers, so the panel reflows beside the
+   * collapsible sidebar on its own — no collapse or resize listeners needed.
+   * This mirrors how the global-progress-clocks module docks its panel.
+   */
+  applyHudPlacement() {
+    if (!this.element) {
+      return;
+    }
+
+    let placement = 'fixed';
+    try {
+      placement = game.settings.get(MODULE_ID, HUD_PLACEMENT_SETTING) ?? 'fixed';
+    } catch (err) {
+      // Setting not registered yet — keep the legacy fixed position.
+    }
+
+    if (!HUD_PLACEMENT_COLUMNS[placement]) {
+      placement = 'fixed';
+    }
+
+    this.element.dataset.placement = placement;
+
+    if (placement === 'fixed') {
+      return;
+    }
+
+    const column = document.querySelector(HUD_PLACEMENT_COLUMNS[placement]);
+    if (!column) {
+      // The column may not be in the DOM yet on an early render.
+      this.element.dataset.placement = 'fixed';
+      this.retryHudPlacement();
+      return;
+    }
+
+    this._placementRetries = 0;
+
+    if (column.contains(this.element)) {
+      return;
+    }
+
+    this.insertIntoColumn(column, placement);
+  }
+
+  retryHudPlacement() {
+    // Bound the retries so a missing column can't spin forever.
+    this._placementRetries = (this._placementRetries ?? 0) + 1;
+    if (this._placementRetries > 10 || this._placementRetryScheduled) {
+      return;
+    }
+
+    this._placementRetryScheduled = true;
+    setTimeout(() => {
+      this._placementRetryScheduled = false;
+      this.applyHudPlacement();
+    }, 500);
+  }
+
+  insertIntoColumn(column, placement) {
+    // Keep timers grouped in creation order rather than reversing on each new one.
+    const docked = Array.from(column.children)
+      .filter(el => el.classList?.contains('flipdown-hud'));
+    const previous = docked[docked.length - 1];
+
+    if (previous) {
+      previous.insertAdjacentElement('afterend', this.element);
+      return;
+    }
+
+    // Bottom-left sits above the players list, matching global-progress-clocks.
+    if (placement === 'bottomLeft') {
+      const players = column.querySelector('#players');
+      if (players) {
+        column.insertBefore(this.element, players);
+        return;
+      }
+    }
+
+    column.prepend(this.element);
   }
 
   initialiseTimer () {
@@ -597,6 +695,11 @@ export class FlipDown extends HandlebarsApplicationMixin(ApplicationV2) {
   closeTimer() {
     clearInterval(this._timerInterval);
     FlipDown.timers = FlipDown.timers.filter(x => x.id !== this._id);
+
+    // The element may have been reparented into a sidebar column, so detach it
+    // explicitly instead of relying on Foundry's own container.
+    this.element?.remove();
+
     super.close(this);
   }
 }

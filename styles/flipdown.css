@@ -315,8 +315,12 @@
   width: 3em;
 }
 
-/* ── HUD: fixed-position, always-visible widget ── */
-.flipdown-hud {
+/* ── HUD placement ──
+   `fixed` keeps the legacy viewport-anchored widget. Docked placements
+   reparent the panel into one of Foundry's UI columns, which are flex
+   containers, so it reflows beside the collapsible sidebar on its own —
+   no collapse or resize listeners required. */
+.flipdown-hud[data-placement="fixed"] {
   position: fixed !important;
   top: 10px !important;
   right: 10px !important;
@@ -324,6 +328,23 @@
   bottom: auto !important;
   z-index: 100 !important;
   max-width: 400px;
+}
+
+.flipdown-hud[data-placement="topRight"],
+.flipdown-hud[data-placement="bottomLeft"] {
+  position: relative !important;
+  top: auto !important;
+  right: auto !important;
+  left: auto !important;
+  bottom: auto !important;
+  z-index: auto !important;
+  flex: 0 0 auto;
+  /* Foundry writes inline width/height from options.position, which would
+     otherwise beat these rules and overflow a narrow sidebar column. */
+  width: fit-content !important;
+  height: auto !important;
+  max-width: 100% !important;
+  margin: 0.35em auto;
 }
 
 /* Remove any remaining window chrome that frame:false might not fully suppress */
