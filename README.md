@@ -146,13 +146,9 @@ Adding time to a timer that has already expired will bring it back to life and r
 The adjust buttons are only displayed to users with GM role. They are also hidden for manual ("on click") timers, which are driven by the increment buttons rather than a countdown, and for the tiny timer size where there is not room for them.
 
 ### Choosing Where Timers Appear
-Flipdown timers can be anchored either to the viewport or docked inside Foundry's sidebar columns. Change this under **Configure Game Settings → Modules → Hourglass → HUD Placement**:
+Flipdown timers are docked inside Foundry's right sidebar column and are placed below the panels other modules dock there (tracker, points, clock, …), in creation order.
 
-+ **Fixed** - the legacy behaviour, pinned to the top right of the viewport.
-+ **Docked — right sidebar column** - the timer is placed inside the sidebar column that holds the chat log.
-+ **Docked — left sidebar column** - the timer is placed in the left sidebar column, above the player list.
-
-Docked timers become part of the sidebar itself, so they scroll and reflow with it and move out of the way when the column is collapsed, rather than floating over the chat. This setting is per-user, and takes effect immediately for any timer that is already open.
+Docked timers become part of the sidebar itself, so they scroll and reflow with it and move out of the way when the column is collapsed, rather than floating over the chat. Every client — GM and players alike — sees the same docked panel; its width follows the chosen size option and clamps to the column width when that is narrower.
 
 ### Synching with Foundry Pause
 You may sometimes wish for your timers to only countdown while the game is "unpaused".

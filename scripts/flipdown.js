@@ -8,17 +8,11 @@ const ADJUST_UNITS = {
   seconds: { label: "s", multiplier: 1, steps: [30, 15, 5] }
 };
 
-const MODULE_ID = 'hourglass-next';
-
-export const HUD_PLACEMENT_SETTING = 'hudPlacement';
-
 /* Foundry v13+ lays the sidebar tabs out in flex columns. Docking a panel
    inside one of these lets it ride along when the column collapses, without
-   any listeners of its own. */
-const HUD_PLACEMENT_COLUMNS = {
-  topRight: '#ui-right-column-1',
-  bottomLeft: '#ui-left-column-1'
-};
+   any listeners of its own. Timers always dock into the right sidebar
+   column, below any panels other modules dock there. */
+const HUD_COLUMN = '#ui-right-column-1';
 
 export class FlipDown extends HandlebarsApplicationMixin(ApplicationV2) {
 
@@ -194,10 +188,9 @@ export class FlipDown extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   /**
-   * Position the timer according to the HUD placement setting.
+   * Dock the timer into Foundry's right sidebar column.
    *
-   * Docked placements reparent the element into one of Foundry's UI columns.
-   * Those columns are flex containers, so the panel reflows beside the
+   * The column is a flex container, so the panel reflows beside the
    * collapsible sidebar on its own — no collapse or resize listeners needed.
    * This mirrors how the global-progress-clocks module docks its panel.
    */
@@ -206,27 +199,9 @@ export class FlipDown extends HandlebarsApplicationMixin(ApplicationV2) {
       return;
     }
 
-    let placement = 'fixed';
-    try {
-      placement = game.settings.get(MODULE_ID, HUD_PLACEMENT_SETTING) ?? 'fixed';
-    } catch (err) {
-      // Setting not registered yet — keep the legacy fixed position.
-    }
-
-    if (!HUD_PLACEMENT_COLUMNS[placement]) {
-      placement = 'fixed';
-    }
-
-    this.element.dataset.placement = placement;
-
-    if (placement === 'fixed') {
-      return;
-    }
-
-    const column = document.querySelector(HUD_PLACEMENT_COLUMNS[placement]);
+    const column = document.querySelector(HUD_COLUMN);
     if (!column) {
       // The column may not be in the DOM yet on an early render.
-      this.element.dataset.placement = 'fixed';
       this.retryHudPlacement();
       return;
     }
@@ -237,7 +212,7 @@ export class FlipDown extends HandlebarsApplicationMixin(ApplicationV2) {
       return;
     }
 
-    this.insertIntoColumn(column, placement);
+    this.insertIntoColumn(column);
   }
 
   retryHudPlacement() {
@@ -254,7 +229,7 @@ export class FlipDown extends HandlebarsApplicationMixin(ApplicationV2) {
     }, 500);
   }
 
-  insertIntoColumn(column, placement) {
+  insertIntoColumn(column) {
     // Keep timers grouped in creation order rather than reversing on each new one.
     const docked = Array.from(column.children)
       .filter(el => el.classList?.contains('flipdown-hud'));
@@ -265,16 +240,9 @@ export class FlipDown extends HandlebarsApplicationMixin(ApplicationV2) {
       return;
     }
 
-    // Bottom-left sits above the players list, matching global-progress-clocks.
-    if (placement === 'bottomLeft') {
-      const players = column.querySelector('#players');
-      if (players) {
-        column.insertBefore(this.element, players);
-        return;
-      }
-    }
-
-    column.prepend(this.element);
+    // Append at the end of the column so the timer sits below the panels
+    // other modules dock there (tracker, points, clock, …), not above them.
+    column.append(this.element);
   }
 
   initialiseTimer () {
@@ -282,6 +250,9 @@ export class FlipDown extends HandlebarsApplicationMixin(ApplicationV2) {
     if (this.element) {
       this.element.style.setProperty('--scale', this._scale);
       this.element.style.setProperty('--messageScale', this._messageScale);
+      // Docked panels size themselves from this instead of their widest child,
+      // so every client renders the same size for the same option.
+      this.element.style.setProperty('--hudWidth', `${this._width}px`);
       this.element.style.setProperty('--styleUrl', `url(../images/${this._style}.png)`);
     }
 

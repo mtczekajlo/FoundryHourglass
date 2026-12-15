@@ -340,22 +340,10 @@
 }
 
 /* ── HUD placement ──
-   `fixed` keeps the legacy viewport-anchored widget. Docked placements
-   reparent the panel into one of Foundry's UI columns, which are flex
-   containers, so it reflows beside the collapsible sidebar on its own —
-   no collapse or resize listeners required. */
-.flipdown-hud[data-placement="fixed"] {
-  position: fixed !important;
-  top: 10px !important;
-  right: 10px !important;
-  left: auto !important;
-  bottom: auto !important;
-  z-index: 100 !important;
-  max-width: 400px;
-}
-
-.flipdown-hud[data-placement="topRight"],
-.flipdown-hud[data-placement="bottomLeft"] {
+   Timers dock into Foundry's right sidebar column, a flex container, so the
+   panel reflows beside the collapsible sidebar on its own — no collapse or
+   resize listeners required. */
+.flipdown-hud {
   position: relative !important;
   top: auto !important;
   right: auto !important;
@@ -363,9 +351,12 @@
   bottom: auto !important;
   z-index: auto !important;
   flex: 0 0 auto;
-  /* Foundry writes inline width/height from options.position, which would
-     otherwise beat these rules and overflow a narrow sidebar column. */
-  width: fit-content !important;
+  /* Deterministic width from the size option, so GM and player clients render
+     the same timer size. fit-content would let the widest child decide it —
+     the GM's adjust buttons, the player's title — and those differ; it also
+     fed back through syncRotorScale and ratcheted the player's panel down.
+     max-width still clamps narrow columns. */
+  width: var(--hudWidth, fit-content) !important;
   height: auto !important;
   max-width: 100% !important;
   margin: 0.35em auto;
