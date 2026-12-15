@@ -106,10 +106,12 @@ export class FlipDown extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   static DEFAULT_OPTIONS = {
-    classes: ['flipdownbody'],
+    classes: ['flipdownbody', 'flipdown-hud'],
     window: {
       title: '',
-      minimizable: false
+      frame: false,
+      minimizable: false,
+      resizable: false
     },
     position: {
       width: 'auto',

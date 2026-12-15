@@ -314,3 +314,27 @@
   height: 3em;
   width: 3em;
 }
+
+/* ── HUD: fixed-position, always-visible widget ── */
+.flipdown-hud {
+  position: fixed !important;
+  top: 10px !important;
+  right: 10px !important;
+  left: auto !important;
+  bottom: auto !important;
+  z-index: 100 !important;
+  max-width: 400px;
+}
+
+/* Remove any remaining window chrome that frame:false might not fully suppress */
+.flipdown-hud .window-content {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+.flipdown-hud .window-res-handle,
+.flipdown-hud .window-header,
+.flipdown-hud .window-close {
+  display: none !important;
+}
