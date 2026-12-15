@@ -64,7 +64,7 @@ export class FlipDown extends HandlebarsApplicationMixin(ApplicationV2) {
     switch(options.size) {
       case "tiny":
         {
-          this._height = 100;
+          this._height = 112;
           this._width = 160;
           this._scale = 0.08;
           this._messageScale = 0.5;
@@ -72,7 +72,7 @@ export class FlipDown extends HandlebarsApplicationMixin(ApplicationV2) {
         }
       case "small":
         {
-          this._height = 235;
+          this._height = 250;
           this._width = 340;
           this._scale = 0.3;
           this._messageScale = 0.6;
