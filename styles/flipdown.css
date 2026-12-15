@@ -135,10 +135,11 @@
 .flipdown-adjust-row {
   display: flex;
   flex-direction: row;
+  flex-wrap: wrap;
   justify-content: center;
-  gap: 0.25em;
-  font-size: calc(var(--messageScale) * 0.7em);
-  margin: 0.2em 0;
+  gap: 0.35em;
+  font-size: max(0.62rem, calc(var(--scale) * 1.3em));
+  margin: 0.3em 0;
 }
 
 .flipdown-adjust-row--top {
@@ -157,7 +158,8 @@
   background: rgba(255, 255, 255, 0.08);
   border: 1px solid rgba(255, 255, 255, 0.35);
   border-radius: 3px;
-  padding: 0.15em 0.35em;
+  padding: 0.3em 0.6em;
+  min-width: 2.3em;
   line-height: 1.2;
 }
 

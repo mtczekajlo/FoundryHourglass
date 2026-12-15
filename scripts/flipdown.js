@@ -32,6 +32,7 @@ export class FlipDown extends HandlebarsApplicationMixin(ApplicationV2) {
 
     this._title = options.title;
     this._style = options.style;
+    this._size = options.size;
     this._endMessage = options.endMessage;
     this._endSound = options.endSound;
     this._endSoundPath = options.endSoundPath;
@@ -63,7 +64,7 @@ export class FlipDown extends HandlebarsApplicationMixin(ApplicationV2) {
     switch(options.size) {
       case "tiny":
         {
-          this._height = 130;
+          this._height = 100;
           this._width = 160;
           this._scale = 0.08;
           this._messageScale = 0.5;
@@ -71,23 +72,23 @@ export class FlipDown extends HandlebarsApplicationMixin(ApplicationV2) {
         }
       case "small":
         {
-          this._height = 185;
-          this._width = 280;
+          this._height = 205;
+          this._width = 340;
           this._scale = 0.3;
           this._messageScale = 0.6;
           break;
         }
       case "medium":
         {
-          this._height = 265;
-          this._width = 480;
+          this._height = 290;
+          this._width = 500;
           this._scale = 0.7;
           this._messageScale = 0.8;
           break;
         }
       case "large":
         {
-          this._height = 345;
+          this._height = 380;
           this._width = 640;
           this._scale = 0.9;
           this._messageScale = 1;
@@ -95,7 +96,7 @@ export class FlipDown extends HandlebarsApplicationMixin(ApplicationV2) {
         }
       default:
         {
-          this._height = 345;
+          this._height = 380;
           this._width = 640;
           this._scale = 1;
           this._messageScale = 1;
@@ -180,7 +181,7 @@ export class FlipDown extends HandlebarsApplicationMixin(ApplicationV2) {
 
     this.attachAdjustListener();
 
-    const showAdjustRows = game.user.isGM && this._durationType !== "manual";
+    const showAdjustRows = game.user.isGM && this._durationType !== "manual" && this._size !== "tiny";
     this.element.querySelectorAll(".flipdown-adjust-row").forEach(row => {
       row.classList.toggle("flipdown-adjust-hidden", !showAdjustRows);
     });
@@ -547,8 +548,9 @@ export class FlipDown extends HandlebarsApplicationMixin(ApplicationV2) {
       rotorTopFlip.call(this);
       rotorLeafRearFlip.call(this, remainingTime, !manual);
     } else {
+      const settled = this.rotorValues.slice();
       setTimeout(rotorTopFlip.bind(this), 500);
-      setTimeout(rotorLeafRearFlip.bind(this, remainingTime, !manual), 500);
+      setTimeout(rotorLeafRearFlip.bind(this, remainingTime, !manual, settled), 500);
     }
 
     this.previousRotorValues = this.rotorValues;
@@ -578,7 +580,7 @@ function rotorTopFlip() {
   });
 }
 
-function rotorLeafRearFlip(remainingTime, animate) {
+function rotorLeafRearFlip(remainingTime, animate, settled) {
   this.rotorLeafRear.forEach((el, i) => {
     if (el.textContent != this.rotorValues[i]) {
       el.textContent = this.rotorValues[i];
@@ -589,6 +591,10 @@ function rotorLeafRearFlip(remainingTime, animate) {
           if(remainingTime > 0)
           {
             if(animate) {
+              if (settled) {
+                this.rotorLeafFront[i].textContent = settled[i];
+                this.rotorBottom[i].textContent = settled[i];
+              }
               el.parentElement.classList.remove("flipped");
             }
           } else {
