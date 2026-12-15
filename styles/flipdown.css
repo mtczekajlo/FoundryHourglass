@@ -156,8 +156,15 @@
 }
 
 .flipdown-rotors {
-  flex: 1 1 auto;
+  /* The frame artwork is 1240x500 (2.48:1). `background-size: contain` scales
+     it to whichever box dimension is tighter, and the flex layout naturally
+     hands this element a short, wide box — so the frame shrank to roughly half
+     the width of the digits it is meant to surround, leaving the opaque inner
+     panel uncovered. Matching the box to the artwork's ratio keeps the frame
+     proportional to the timer instead. */
+  flex: 0 1 auto;
   width: 100%;
+  aspect-ratio: 1240 / 500;
   display: grid;
   align-content: center;
   justify-content: center;

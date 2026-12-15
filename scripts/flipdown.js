@@ -60,6 +60,10 @@ export class FlipDown extends HandlebarsApplicationMixin(ApplicationV2) {
     this._restoredExpired = !!options._restoredExpired;
     this._expired = false;
     this._timerInterval;
+    // Deferred flip work, so a manual adjust can cancel the countdown's
+    // in-flight animation instead of interleaving with it.
+    this._flipTimers = [];
+    this._settledValues = null;
 
     this.rotors = [];
     this.rotorLeafFront = [];
@@ -537,7 +541,9 @@ export class FlipDown extends HandlebarsApplicationMixin(ApplicationV2) {
       }
     }
 
-    this.updateClockValues(newRemaining, false);
+    // Flip straight away instead of queueing behind the countdown's 500ms
+    // slot, which is what let the two animations overlap.
+    this.updateClockValues(newRemaining, false, false, true);
 
     return applied;
   }
@@ -562,6 +568,13 @@ export class FlipDown extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   createRotors() {
+    // _onRender can run more than once. Rebuilding would stack a second set of
+    // rotors and adjust bars in the canvas, and the duplicates would then be
+    // picked up by getElementsByClassName below and animated independently.
+    if (this.flipdownElement.querySelector(".flipdown-rotors")) {
+      return;
+    }
+
     const rotorContainer = document.createElement("div");
     rotorContainer.className = "flipdown-rotors";
     rotorContainer.appendChild(this.createRotorGroup("Hours"));
@@ -650,7 +663,50 @@ export class FlipDown extends HandlebarsApplicationMixin(ApplicationV2) {
     return rotor;
   }
 
-  updateClockValues(remainingTime, initialise, manual = false) {
+  /**
+   * Drop any flip work still in flight and park the rotors on their last
+   * settled digits.
+   *
+   * The countdown paces one flip per second (500ms delay + 0.5s transition),
+   * but a manual adjust arrives mid-cycle. Left to run, the previous cycle's
+   * deferred writes land on top of the new ones and the display snaps back to
+   * the old time before correcting itself.
+   */
+  cancelFlipAnimation() {
+    this._flipTimers.forEach(id => clearTimeout(id));
+    this._flipTimers = [];
+
+    // Nothing to reconcile before the first render, or before createRotors()
+    // has populated the rotor references.
+    if (!this._settledValues || !this.rotorTop) {
+      return;
+    }
+
+    this.rotorTop.forEach((el, i) => {
+      el.textContent = this._settledValues[i];
+    });
+    this.rotorBottom.forEach((el, i) => {
+      el.textContent = this._settledValues[i];
+    });
+    this.rotorLeafFront.forEach((el, i) => {
+      el.textContent = this._settledValues[i];
+    });
+    this.rotorLeafRear.forEach((el, i) => {
+      el.textContent = this._settledValues[i];
+      el.parentElement?.classList.remove("flipped");
+    });
+  }
+
+  /**
+   * @param {number} remainingTime Seconds left on the timer.
+   * @param {boolean} initialise True when painting the initial value.
+   * @param {boolean} manual True for the manual-increment timer type, which
+   *   settles without a flip animation.
+   * @param {boolean} immediate Flip now rather than waiting for the
+   *   countdown's 500ms slot. Used by manual adjustments so a button press
+   *   answers the press.
+   */
+  updateClockValues(remainingTime, initialise, manual = false, immediate = false) {
 
     // Guard against negative remaining time (e.g. resuming an expired timer):
     // clamp to 0 so the rotors never wrap to 59:59 through a negative Date.
@@ -672,23 +728,32 @@ export class FlipDown extends HandlebarsApplicationMixin(ApplicationV2) {
       this.rotorValues = `${hours}${minutes}${seconds}`.split("");
     }
 
+    // One snapshot drives every write below. Reading the live `rotorValues`
+    // from inside the deferred callbacks let a later tick replace it
+    // mid-animation, so top/rear settled on one value while front/bottom
+    // settled on another.
+    const settled = this.rotorValues.slice();
+
+    // Cancel before writing, so the previous cycle cannot land afterwards.
+    this.cancelFlipAnimation();
+
     this.rotorLeafFront.forEach( (el, i) => {
-      el.textContent = this.previousRotorValues[i];
+      el.textContent = this.previousRotorValues[i] ?? "";
     });
     this.rotorBottom.forEach((el, i) => {
-      el.textContent = this.previousRotorValues[i];
+      el.textContent = this.previousRotorValues[i] ?? "";
     });
 
-    if (initialise || manual) {
-      rotorTopFlip.call(this);
-      rotorLeafRearFlip.call(this, remainingTime, !manual);
+    if (initialise || manual || immediate) {
+      rotorTopFlip.call(this, settled);
+      rotorLeafRearFlip.call(this, remainingTime, !manual, settled);
     } else {
-      const settled = this.rotorValues.slice();
-      setTimeout(rotorTopFlip.bind(this), 500);
-      setTimeout(rotorLeafRearFlip.bind(this, remainingTime, !manual, settled), 500);
+      this._flipTimers.push(setTimeout(rotorTopFlip.bind(this, settled), 500));
+      this._flipTimers.push(setTimeout(rotorLeafRearFlip.bind(this, remainingTime, !manual, settled), 500));
     }
 
     this.previousRotorValues = this.rotorValues;
+    this._settledValues = settled;
   }
 
   // override built in "close" method to allow proliferation of close behaviour to player clients
@@ -712,37 +777,32 @@ export class FlipDown extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 }
 
-function rotorTopFlip() {
+function rotorTopFlip(settled) {
   this.rotorTop.forEach((el, i) => {
-    if (el.textContent != this.rotorValues[i]) {
-      el.textContent = this.rotorValues[i];
+    if (el.textContent != settled[i]) {
+      el.textContent = settled[i];
     }
   });
 }
 
 function rotorLeafRearFlip(remainingTime, animate, settled) {
   this.rotorLeafRear.forEach((el, i) => {
-    if (el.textContent != this.rotorValues[i]) {
-      el.textContent = this.rotorValues[i];
+    if (el.textContent != settled[i]) {
+      el.textContent = settled[i];
       el.parentElement.classList.add("flipped");
 
-      if(animate) {
-        var flip = setInterval(() => {
-          if(remainingTime > 0)
-          {
-            if(animate) {
-              if (settled) {
-                this.rotorLeafFront[i].textContent = settled[i];
-                this.rotorBottom[i].textContent = settled[i];
-              }
-              el.parentElement.classList.remove("flipped");
-            }
+      if (animate) {
+        // The leaf transition runs for 0.5s; commit the settled digits once it
+        // finishes. Tracked on the instance so a manual adjust can cancel it.
+        this._flipTimers.push(setTimeout(() => {
+          if (remainingTime > 0) {
+            this.rotorLeafFront[i].textContent = settled[i];
+            this.rotorBottom[i].textContent = settled[i];
+            el.parentElement.classList.remove("flipped");
           } else {
-            setEndMessage.call(this, remainingTime <= 0);
+            setEndMessage.call(this, true);
           }
-
-          clearInterval(flip);
-        }, 500);
+        }, 500));
       } else {
         setEndMessage.call(this, remainingTime <= 0);
       }
