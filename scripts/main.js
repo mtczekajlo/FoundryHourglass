@@ -75,7 +75,8 @@ const buildTimerState = (options) => {
     paused,
     pausedAt: paused ? Date.now() : null,
     accumulatedPausedMs: 0,
-    elapsedManual: 0
+    elapsedManual: 0,
+    adjustedSeconds: 0
   };
 }
 
@@ -137,7 +138,7 @@ const getRestoredTimerOptions = (timerState) => {
   const activePauseMs = timerState.paused && timerState.pausedAt ? now - Number(timerState.pausedAt) : 0;
   const elapsedMs = Math.max(0, now - Number(timerState.createdAt ?? now) - Number(timerState.accumulatedPausedMs ?? 0) - activePauseMs);
   const elapsedSeconds = Math.floor(elapsedMs / 1000);
-  const remainingSeconds = Math.max(0, duration - elapsedSeconds);
+  const remainingSeconds = Math.max(0, duration - elapsedSeconds + Number(timerState.adjustedSeconds ?? 0));
 
   if (remainingSeconds <= 0) {
     if (restoredOptions.closeAtEnd) {
@@ -244,6 +245,9 @@ Hooks.once("ready", async () => {
       case 'restart':
         Hooks.call('restartHourglass', options.options); 
         break;
+      case 'adjust':
+        Hooks.call('adjustHourglass', options.options);
+        break;
       case 'close':
         Hooks.call('closeHourglass', options.options);
         break;
@@ -301,6 +305,30 @@ Hooks.on("incrementHourglass", async (options) => {
   });
 })
 
+Hooks.on("adjustHourglass", async (options) => {
+  if (options.timerType !== 'flipdown') {
+    return;
+  }
+
+  const timer = findTimerInstance(options.timerType, options.id);
+  const applied = !!timer ? timer.adjustTimer(options.delta) : 0;
+
+  if (applied === 0) {
+    return;
+  }
+
+  await updateTimerState(options.id, options.timerType, (state) => {
+    if ((state.options.durationType ?? 'timed') !== 'timed') {
+      return state;
+    }
+
+    return {
+      ...state,
+      adjustedSeconds: Number(state.adjustedSeconds ?? 0) + applied
+    };
+  });
+})
+
 Hooks.on("pauseHourglass", async (options) => {
   switch(options.timerType) {
     case 'flipdown':
@@ -343,7 +371,8 @@ Hooks.on("restartHourglass", async (options) => {
       paused,
       pausedAt: paused ? Date.now() : null,
       accumulatedPausedMs: 0,
-      elapsedManual: 0
+      elapsedManual: 0,
+      adjustedSeconds: 0
     };
   });
 })

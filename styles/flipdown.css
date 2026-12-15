@@ -118,10 +118,56 @@
   position: relative;
   float: left;
   padding-right: calc(var(--scale) * 30px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
 }
 
 .flipdown .rotor-group:last-child {
   padding-right: 0;
+}
+
+.flipdown .rotor-row {
+  display: flex;
+  flex-direction: row;
+}
+
+.flipdown-adjust-row {
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  gap: 0.25em;
+  font-size: calc(var(--messageScale) * 0.7em);
+  margin: 0.2em 0;
+}
+
+.flipdown-adjust-row--top {
+  margin-bottom: 0.35em;
+}
+
+.flipdown-adjust-row--bottom {
+  margin-top: 0.35em;
+}
+
+.flipdown-adjust-btn {
+  cursor: pointer;
+  font-size: 1em;
+  font-weight: bold;
+  color: white;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 3px;
+  padding: 0.15em 0.35em;
+  line-height: 1.2;
+}
+
+.flipdown-adjust-btn:hover {
+  text-shadow: 0 0 5px red;
+  border-color: red;
+}
+
+.flipdown-adjust-hidden {
+  display: none !important;
 }
 
 .flipdown .rotor-group-heading:before {

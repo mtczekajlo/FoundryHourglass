@@ -2,6 +2,12 @@ import { hideFormElements, playEndSound } from "./tools.js";
 
 const {ApplicationV2, HandlebarsApplicationMixin} = foundry.applications.api;
 
+const ADJUST_UNITS = {
+  hours: { label: "h", multiplier: 3600, steps: [8, 4, 1] },
+  minutes: { label: "m", multiplier: 60, steps: [15, 5, 1] },
+  seconds: { label: "s", multiplier: 1, steps: [30, 15, 5] }
+};
+
 export class FlipDown extends HandlebarsApplicationMixin(ApplicationV2) {
 
   _disable_popout_module = true;
@@ -38,6 +44,7 @@ export class FlipDown extends HandlebarsApplicationMixin(ApplicationV2) {
     this._durationIncrements = options.durationIncrements;
     this._restoredManualElapsed = Number(options.elapsedManual ?? 0);
     this._restoredExpired = !!options._restoredExpired;
+    this._expired = false;
     this._timerInterval;
     
     this.rotors = [];
@@ -56,7 +63,7 @@ export class FlipDown extends HandlebarsApplicationMixin(ApplicationV2) {
     switch(options.size) {
       case "tiny":
         {
-          this._height = 100;
+          this._height = 130;
           this._width = 160;
           this._scale = 0.08;
           this._messageScale = 0.5;
@@ -64,7 +71,7 @@ export class FlipDown extends HandlebarsApplicationMixin(ApplicationV2) {
         }
       case "small":
         {
-          this._height = 150;
+          this._height = 185;
           this._width = 280;
           this._scale = 0.3;
           this._messageScale = 0.6;
@@ -72,7 +79,7 @@ export class FlipDown extends HandlebarsApplicationMixin(ApplicationV2) {
         }
       case "medium":
         {
-          this._height = 225;
+          this._height = 265;
           this._width = 480;
           this._scale = 0.7;
           this._messageScale = 0.8;
@@ -80,7 +87,7 @@ export class FlipDown extends HandlebarsApplicationMixin(ApplicationV2) {
         }
       case "large":
         {
-          this._height = 300;
+          this._height = 345;
           this._width = 640;
           this._scale = 0.9;
           this._messageScale = 1;
@@ -88,7 +95,7 @@ export class FlipDown extends HandlebarsApplicationMixin(ApplicationV2) {
         }
       default: 
         {
-          this._height = 300;
+          this._height = 345;
           this._width = 640;
           this._scale = 1;
           this._messageScale = 1;
@@ -171,6 +178,13 @@ export class FlipDown extends HandlebarsApplicationMixin(ApplicationV2) {
 
     this.createRotors();
 
+    this.attachAdjustListener();
+
+    const showAdjustRows = game.user.isGM && this._durationType !== "manual";
+    this.element.querySelectorAll(".flipdown-adjust-row").forEach(row => {
+      row.classList.toggle("flipdown-adjust-hidden", !showAdjustRows);
+    });
+
     this._elapsedTime = 0;
 
     if(this._durationType !== "manual") {
@@ -223,6 +237,7 @@ export class FlipDown extends HandlebarsApplicationMixin(ApplicationV2) {
   applyExpiredState(playSound) {
     clearInterval(this._timerInterval);
     this._paused = false;
+    this._expired = true;
 
     const remainingTimeElement = this.element.querySelector(`#${this._remainingTimeId}`);
     if(!!remainingTimeElement) {
@@ -316,6 +331,7 @@ export class FlipDown extends HandlebarsApplicationMixin(ApplicationV2) {
 
     this._duration = this._initialDuration;
     this._elapsedTime = 0;
+    this._expired = false;
 
     this.updateClockValues(this._duration, false);
     this.updateClockValues(this._duration, true);
@@ -360,10 +376,81 @@ export class FlipDown extends HandlebarsApplicationMixin(ApplicationV2) {
     Hooks.call('incrementHourglass', incrementOptions);
   }
 
+  adjustClients(delta) {
+    const adjustOptions = {
+      id: this._id,
+      delta: delta,
+      timerType: 'flipdown'
+    };
+
+    game.socket.emit('module.hourglass', { type:'adjust', options: adjustOptions });
+
+    Hooks.call('adjustHourglass', adjustOptions);
+  }
+
+  adjustTimer(deltaSeconds) {
+    const delta = Number(deltaSeconds);
+    if (!Number.isFinite(delta) || delta === 0) {
+      return 0;
+    }
+
+    const maxRemaining = 99 * 3600 + 59 * 60 + 59;
+    const remaining = this._duration - this._elapsedTime;
+    const newRemaining = Math.min(maxRemaining, Math.max(0, remaining + delta));
+    const applied = newRemaining - remaining;
+
+    if (applied === 0) {
+      return 0;
+    }
+
+    this._elapsedTime -= applied;
+
+    if (newRemaining <= 0) {
+      clearInterval(this._timerInterval);
+      this._expired = true;
+    } else if (this._expired) {
+      this._expired = false;
+
+      const remainingTimeElement = this.element.querySelector(`#${this._remainingTimeId}`);
+      if (remainingTimeElement) remainingTimeElement.innerText = this._paused ? "(Paused)" : "";
+
+      if (game.user.isGM && !this._syncFoundryPause) {
+        hideFormElements(false, [this._pauseId]);
+      }
+
+      if (!this._paused) {
+        this.startTimerCountdown();
+      }
+    }
+
+    this.updateClockValues(newRemaining, false);
+
+    return applied;
+  }
+
+  attachAdjustListener() {
+    if (!this.flipdownElement || this.flipdownElement.__hourglassAdjustListener) {
+      return;
+    }
+
+    this.flipdownElement.__hourglassAdjustListener = true;
+    this.flipdownElement.addEventListener("click", (event) => {
+      const button = event.target.closest(".flipdown-adjust-btn");
+      if (!button) {
+        return;
+      }
+
+      const delta = Number(button.dataset.delta);
+      if (Number.isFinite(delta) && delta !== 0) {
+        this.adjustClients(delta);
+      }
+    });
+  }
+
   createRotors() {
-    this.flipdownElement.appendChild(this.createRotorGroup("Hours"));
-    this.flipdownElement.appendChild(this.createRotorGroup("Minutes"));
-    this.flipdownElement.appendChild(this.createRotorGroup("Seconds"));
+    this.flipdownElement.appendChild(this.createRotorGroup("Hours", "hours"));
+    this.flipdownElement.appendChild(this.createRotorGroup("Minutes", "minutes"));
+    this.flipdownElement.appendChild(this.createRotorGroup("Seconds", "seconds"));
 
     this.rotorLeafFront = Array.prototype.slice.call(this.flipdownElement.getElementsByClassName("rotor-leaf-front"));
     this.rotorLeafRear = Array.prototype.slice.call(this.flipdownElement.getElementsByClassName("rotor-leaf-rear"));
@@ -371,17 +458,45 @@ export class FlipDown extends HandlebarsApplicationMixin(ApplicationV2) {
     this.rotorBottom = Array.prototype.slice.call(this.flipdownElement.getElementsByClassName("rotor-bottom"));
   }
 
-  createRotorGroup(rotorHeading) {
+  createRotorGroup(rotorHeading, adjustUnit) {
     var rotorGroup = document.createElement("div");
     rotorGroup.className = "rotor-group";
 
     var dayRotorGroupHeading = document.createElement("div");
     dayRotorGroupHeading.className = "rotor-group-heading";
     dayRotorGroupHeading.setAttribute("data-before", rotorHeading);
+
+    var rotorRow = document.createElement("div");
+    rotorRow.className = "rotor-row";
+    appendChildren(rotorRow, [this.createRotor(), this.createRotor()]);
+
+    rotorGroup.appendChild(this.createAdjustRow("top", adjustUnit));
     rotorGroup.appendChild(dayRotorGroupHeading);
-    
-    appendChildren(rotorGroup, [this.createRotor(), this.createRotor()]);
+    rotorGroup.appendChild(rotorRow);
+    rotorGroup.appendChild(this.createAdjustRow("bottom", adjustUnit));
     return rotorGroup;
+  }
+
+  createAdjustRow(position, adjustUnit) {
+    const unit = ADJUST_UNITS[adjustUnit];
+
+    const row = document.createElement("div");
+    row.className = `flipdown-adjust-row flipdown-adjust-row--${position}`;
+
+    unit.steps.forEach(step => {
+      const seconds = step * unit.multiplier;
+      const delta = position === "top" ? seconds : -seconds;
+
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "flipdown-adjust-btn";
+      button.dataset.delta = delta;
+      button.title = `${delta > 0 ? "Add" : "Remove"} ${step} ${adjustUnit}`;
+      button.textContent = `${delta > 0 ? "+" : "-"}${step}${unit.label}`;
+      row.appendChild(button);
+    });
+
+    return row;
   }
   
   createRotor() {
@@ -499,6 +614,7 @@ function setEndMessage(showMessage) {
   }
   
   if(showMessage) {
+    this._expired = true;
     playEndSound(this._endSound, this._endSoundPath, true);
     hideFormElements(true, [this._pauseId]);
 
