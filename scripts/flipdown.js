@@ -41,6 +41,7 @@ export class FlipDown extends HandlebarsApplicationMixin(ApplicationV2) {
     this._durationIncrementIncrease = `hourglass-increase-${this._id}`;
     this._pauseId = `hourglass-pause-${this._id}`;
     this._restartId = `hourglass-restart-${this._id}`;
+    this._closeId = `hourglass-close-${this._id}`;
 
     this._title = options.title;
     this._style = options.style;
@@ -171,7 +172,9 @@ export class FlipDown extends HandlebarsApplicationMixin(ApplicationV2) {
       durationIncrementDecrease: this._durationIncrementDecrease,
       durationIncrementIncrease: this._durationIncrementIncrease,
       pauseId: this._pauseId,
-      restartId: this._restartId
+      restartId: this._restartId,
+      closeId: this._closeId,
+      title: this._title
     };
   }
 
@@ -285,6 +288,11 @@ export class FlipDown extends HandlebarsApplicationMixin(ApplicationV2) {
     this.element.querySelectorAll(".flipdown-adjust-bar").forEach(bar => {
       bar.classList.toggle("flipdown-adjust-hidden", !showAdjustRows);
     });
+
+    // Close is wired outside the timed/manual split so every timer type gets it.
+    // GMs close for all clients; players close their own view (see close()).
+    const closeBtn = this.element.querySelector(`#${this._closeId}`);
+    if (!!closeBtn) closeBtn.onclick = () => { this.close(); };
 
     this._elapsedTime = 0;
 

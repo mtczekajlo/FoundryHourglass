@@ -53,6 +53,44 @@
   height:100%;
 }
 
+/* The timer title stands in for the suppressed window header, and carries the
+   only close affordance — frame:false means Foundry renders no window chrome. */
+.flipdown-titlebar {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  flex: 0 0 auto;
+  width: 100%;
+  padding: 0.1em 0.3em;
+  box-sizing: border-box;
+}
+
+.flipdown-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  color: white;
+  font-size: calc(var(--messageScale) * 1.1em);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+
+  text-shadow:
+   -1px -1px 0 #000,
+    1px -1px 0 #000,
+   -1px 1px 0 #000,
+    1px 1px 0 #000;
+}
+
+/* Timers created without a title should not reserve an empty row. */
+.flipdown-title:empty {
+  display: none;
+}
+
+.flipdown-controls__control--close {
+  flex: 0 0 auto;
+  margin-right: 0;
+}
+
 /* The status / end-message overlay and the Pause/Restart controls share a
    single row above the timer, so they never overlap the full-width adjust bars. */
 .flipdown-toprow {
@@ -345,6 +383,18 @@
   height: auto !important;
   max-width: 100% !important;
   margin: 0.35em auto;
+}
+
+/* Foundry's sidebar columns suppress pointer events on panels injected into
+   them, which leaves every control visible but unclickable. Re-enable them for
+   the timer and its interactive children. */
+.flipdown-hud {
+  pointer-events: auto;
+}
+
+.flipdown-hud .flipdown-adjust-btn,
+.flipdown-hud .flipdown-controls__control {
+  pointer-events: auto;
 }
 
 /* Remove any remaining window chrome that frame:false might not fully suppress */

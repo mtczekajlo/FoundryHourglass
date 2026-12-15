@@ -125,6 +125,11 @@ The timer can be restarted at any time, including after the duration is expired 
 
 If a player has closed their timer window, the restart will also have the added effect of redisplaying it for them.
 
+### Titles & Closing
+Flipdown timers show the title entered on the Hourglass options screen in a row above the countdown. Timers created without a title simply leave that row empty.
+
+These timers are rendered without Foundry's window chrome, so each one carries its own close button (the &times; at the top right of the timer). A GM closing a timer dismisses it for every player and drops it from the saved active timers; a player closing a timer dismisses only their own copy.
+
 ### Adjusting the Time
 Flipdown style countdown timers also include a set of buttons for adding or removing time on the fly. These sit in a row above and a row below the timer graphic, with each row aligned under its rotor group.
 
