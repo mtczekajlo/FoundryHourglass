@@ -64,6 +64,7 @@ export class FlipDown extends HandlebarsApplicationMixin(ApplicationV2) {
     // in-flight animation instead of interleaving with it.
     this._flipTimers = [];
     this._settledValues = null;
+    this._rotorResizeObserver = null;
 
     this.rotors = [];
     this.rotorLeafFront = [];
@@ -577,9 +578,9 @@ export class FlipDown extends HandlebarsApplicationMixin(ApplicationV2) {
 
     const rotorContainer = document.createElement("div");
     rotorContainer.className = "flipdown-rotors";
-    rotorContainer.appendChild(this.createRotorGroup("Hours"));
-    rotorContainer.appendChild(this.createRotorGroup("Minutes"));
-    rotorContainer.appendChild(this.createRotorGroup("Seconds"));
+    rotorContainer.appendChild(this.createRotorGroup());
+    rotorContainer.appendChild(this.createRotorGroup());
+    rotorContainer.appendChild(this.createRotorGroup());
 
     // Adjust controls live in dedicated bars above/below the graphic so they
     // can never overlap the frame outline (they sit outside .flipdown-rotors).
@@ -601,21 +602,55 @@ export class FlipDown extends HandlebarsApplicationMixin(ApplicationV2) {
     this.rotorLeafRear = Array.prototype.slice.call(this.flipdownElement.getElementsByClassName("rotor-leaf-rear"));
     this.rotorTop = Array.prototype.slice.call(this.flipdownElement.getElementsByClassName("rotor-top"));
     this.rotorBottom = Array.prototype.slice.call(this.flipdownElement.getElementsByClassName("rotor-bottom"));
+
+    this.syncRotorScale();
+
+    // The panel's width comes from its container (window options, sidebar
+    // collapse, docked column), so re-measure whenever the frame box moves.
+    if (typeof ResizeObserver !== "undefined" && !this._rotorResizeObserver) {
+      this._rotorResizeObserver = new ResizeObserver(() => this.syncRotorScale());
+      this._rotorResizeObserver.observe(rotorContainer);
+    }
   }
 
-  createRotorGroup(rotorHeading) {
+  /**
+   * Size the digits from the frame box instead of from `--scale`.
+   *
+   * The frame is painted into `.flipdown-rotors`, whose width is decided by
+   * the panel, while `--scale` is picked independently per size option. The
+   * two drifted apart: at `tiny` the digits were a fraction of the frame and
+   * at `medium`/`large` they crowded it. Deriving the font size from the
+   * measured box keeps the digits filling the frame's inner screen at every
+   * size, style and placement.
+   */
+  syncRotorScale() {
+    const rotors = this.flipdownElement?.querySelector(".flipdown-rotors");
+    if (!rotors) {
+      return;
+    }
+
+    const width = rotors.clientWidth;
+    if (width <= 0) {
+      // Not laid out yet; the ResizeObserver will fire once it is.
+      return;
+    }
+
+    // The digit block is ~6.8 digit-fonts wide (6 rotors plus gaps); the
+    // frame's inner screen spans ~80% of the box, so ~0.105 of the width
+    // leaves a comfortable margin around the digits.
+    rotors.style.setProperty("--rotorFont", `${width * 0.105}px`);
+  }
+
+  createRotorGroup() {
+    // No text headings: the frame and the digit pairs already say what is
+    // what, and the extra row only stole vertical space from the digits.
     var rotorGroup = document.createElement("div");
     rotorGroup.className = "rotor-group";
-
-    var dayRotorGroupHeading = document.createElement("div");
-    dayRotorGroupHeading.className = "rotor-group-heading";
-    dayRotorGroupHeading.setAttribute("data-before", rotorHeading);
 
     var rotorRow = document.createElement("div");
     rotorRow.className = "rotor-row";
     appendChildren(rotorRow, [this.createRotor(), this.createRotor()]);
 
-    rotorGroup.appendChild(dayRotorGroupHeading);
     rotorGroup.appendChild(rotorRow);
     return rotorGroup;
   }
@@ -768,6 +803,9 @@ export class FlipDown extends HandlebarsApplicationMixin(ApplicationV2) {
   closeTimer() {
     clearInterval(this._timerInterval);
     FlipDown.timers = FlipDown.timers.filter(x => x.id !== this._id);
+
+    this._rotorResizeObserver?.disconnect();
+    this._rotorResizeObserver = null;
 
     // The element may have been reparented into a sidebar column, so detach it
     // explicitly instead of relying on Foundry's own container.

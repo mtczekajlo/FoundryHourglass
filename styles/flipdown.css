@@ -119,10 +119,6 @@
 }
 
 /* Common styling */
-/* Rotor group headings */
-.flipdown .rotor-group-heading:before {
-  color: #FFFFFF;
-}
 /* Rotor tops */
 .flipdown .rotor,
 .flipdown .rotor-top,
@@ -161,10 +157,15 @@
      hands this element a short, wide box — so the frame shrank to roughly half
      the width of the digits it is meant to surround, leaving the opaque inner
      panel uncovered. Matching the box to the artwork's ratio keeps the frame
-     proportional to the timer instead. */
+     proportional to the timer instead.
+
+     The digit font size is derived from this box's measured width (see
+     syncRotorScale in flipdown.js) so the digits always fill the frame's
+     inner screen, whatever width the panel ends up with. */
   flex: 0 1 auto;
   width: 100%;
   aspect-ratio: 1240 / 500;
+  font-size: var(--rotorFont, calc(var(--scale) * 4.8em));
   display: grid;
   align-content: center;
   justify-content: center;
@@ -179,7 +180,8 @@
 .flipdown .rotor-group {
   position: relative;
   float: left;
-  padding-right: calc(var(--scale) * 30px);
+  /* Gap between digit pairs, in digit-font em so it scales with the digits. */
+  padding-right: 0.3em;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -237,38 +239,15 @@
   display: none !important;
 }
 
-.flipdown .rotor-group-heading:before {
-  display: block;
-  height: calc(var(--scale) * 30px);
-  line-height: calc(var(--scale) * 30px);
-  text-align: center;
-  font-size: calc(var(--scale) * 1em);
-}
-
-.flipdown .rotor-group:nth-child(1) .rotor-group-heading:before {
-  content: attr(data-before);
-}
-
-.flipdown .rotor-group:nth-child(2) .rotor-group-heading:before {
-  content: attr(data-before);
-}
-
-.flipdown .rotor-group:nth-child(3) .rotor-group-heading:before {
-  content: attr(data-before);
-}
-
-.flipdown .rotor-group:nth-child(4) .rotor-group-heading:before {
-  content: attr(data-before);
-}
-
 .flipdown .rotor {
   position: relative;
   float: left;
   width: var(--rotor-width);
   height: var(--rotor-height);
-  margin: 0px 5px 0px 0px;
+  margin: 0 0.06em 0 0;
   border-radius: 4px;
-  font-size: calc(var(--scale) * 4.8em);
+  /* 1em of the frame-derived digit size set on .flipdown-rotors. */
+  font-size: 1em;
   text-align: center;
   perspective: 200px;
 }
